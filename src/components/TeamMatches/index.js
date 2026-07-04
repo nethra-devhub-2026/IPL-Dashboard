@@ -1,8 +1,14 @@
 import {Component} from 'react'
+import {Link} from 'react-router-dom'
 import Loader from 'react-loader-spinner'
+import {PieChart, Pie, Cell, Legend} from 'recharts'
+
 import LatestMatch from '../LatestMatch'
 import MatchCard from '../MatchCard'
+
 import './index.css'
+
+const COLORS = ['#28a745', '#dc3545', '#ffc107']
 
 class TeamMatches extends Component {
   state = {
@@ -65,23 +71,72 @@ class TeamMatches extends Component {
       isLoading,
     } = this.state
 
+    if (isLoading) {
+      return (
+        <div data-testid="loader">
+          <Loader type="Oval" color="#ffffff" height={50} width={50} />
+        </div>
+      )
+    }
+
+    let won = 0
+    let lost = 0
+    let draw = 0
+
+    recentMatches.forEach(each => {
+      if (each.matchStatus === 'Won') {
+        won += 1
+      } else if (each.matchStatus === 'Lost') {
+        lost += 1
+      } else {
+        draw += 1
+      }
+    })
+
+    const chartData = [
+      {name: 'Won', value: won},
+      {name: 'Lost', value: lost},
+      {name: 'Draw', value: draw},
+    ]
+
     return (
       <div className="team-matches-container">
-        {isLoading ? (
-          this.renderLoader()
-        ) : (
-          <>
-            <img src={teamBannerUrl} alt="team banner" />
+        <Link to="/">
+          <button type="button" className="back-button">
+            Back
+          </button>
+        </Link>
 
-            <LatestMatch latestMatchDetails={latestMatchDetails} />
+        <img src={teamBannerUrl} alt="team banner" className="team-banner" />
 
-            <ul className="recent-matches-list">
-              {recentMatches.map(each => (
-                <MatchCard key={each.id} matchDetails={each} />
-              ))}
-            </ul>
-          </>
-        )}
+        <LatestMatch latestMatchDetails={latestMatchDetails} />
+
+        <h1 className="recent-heading">Recent Matches</h1>
+
+        <ul className="recent-matches-list">
+          {recentMatches.map(each => (
+            <MatchCard key={each.id} matchDetails={each} />
+          ))}
+        </ul>
+
+        <h1 className="chart-heading">Match Statistics</h1>
+
+        <PieChart width={300} height={300}>
+          <Pie
+            data={chartData}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            outerRadius={120}
+          >
+            {chartData.map((entry, index) => (
+              <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+            ))}
+          </Pie>
+
+          <Legend />
+        </PieChart>
       </div>
     )
   }

@@ -33,28 +33,29 @@ class Home extends Component {
   render() {
     const {teamsList, isLoading} = this.state
 
+    if (isLoading) {
+      return (
+        <div data-testid="loader">
+          <Loader type="Oval" color="#ffffff" height={50} width={50} />
+        </div>
+      )
+    }
+
     return (
       <div className="home-container">
         <div className="header">
           <img
             src="https://assets.ccbp.in/frontend/react-js/ipl-logo-img.png"
             alt="ipl logo"
-            className="ipl-logo"
           />
-          <h1 className="heading">IPL Dashboard</h1>
+          <h1>IPL Dashboard</h1>
         </div>
 
-        {isLoading ? (
-          <div data-testid="loader">
-            <Loader type="Oval" color="#ffffff" height={50} width={50} />
-          </div>
-        ) : (
-          <ul className="teams-list">
-            {teamsList.map(each => (
-              <TeamCard key={each.id} teamDetails={each} />
-            ))}
-          </ul>
-        )}
+        <ul className="teams-list">
+          {teamsList.map(each => (
+            <TeamCard key={each.id} teamDetails={each} />
+          ))}
+        </ul>
       </div>
     )
   }
